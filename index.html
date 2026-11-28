@@ -1,0 +1,432 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMMS Dashboard — Building Materials Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dashboard-page">
+
+    <header class="dashboard-header navbar navbar-expand-lg navbar-dark bg-dark px-4 py-3">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+            <i class="fas fa-hard-hat"></i>
+            <span class="ms-2">BMMS</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboardNav" aria-controls="dashboardNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="dashboardNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item me-3">
+                    <span class="nav-link role-badge" id="roleBadge">
+                        <i class="fas fa-user-shield"></i> <span id="roleName">Admin</span>
+                    </span>
+                </li>
+                <li class="nav-item me-2">
+                    <a class="nav-link" href="#materials">Materials</a>
+                </li>
+                <li class="nav-item me-2">
+                    <a class="nav-link" href="#suppliers">Suppliers</a>
+                </li>
+                <li class="nav-item me-2">
+                    <a class="nav-link" href="#purchase">Purchase</a>
+                </li>
+                <li class="nav-item me-2">
+                    <a class="nav-link" href="#usage">Usage</a>
+                </li>
+                <li class="nav-item">
+                    <button class="btn btn-outline-light" id="logoutBtn" type="button">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="container py-5">
+
+        <section class="mb-5 dashboard-intro">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1>Nur Building Materials Management System</h1>
+                    <p class="lead d-none" id="welcomeMessage" aria-live="polite"></p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <div class="badge px-4 py-3" id="workflowBadge">
+                        <i class="fas" id="workflowIcon"></i>
+                        <span id="workflowText">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="userRestrictedMessage" class="alert alert-warning text-center d-none mb-5" role="alert">
+            <i class="fas fa-lock me-2"></i>
+            <strong>Restricted Access:</strong> You are signed in as a <strong>Viewer</strong>.
+            Materials, suppliers, and purchase sections are hidden. Contact an admin for elevated access.
+        </div>
+
+        <section id="overview" class="mb-5">
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-3">
+                    <div class="overview-card p-4 h-100">
+                        <div class="overview-icon bg-primary text-white mb-3"><i class="fas fa-boxes"></i></div>
+                        <h5>Material Catalog</h5>
+                        <p>Manage material details for cement, sand, steel, bricks, paint, and more.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="overview-card p-4 h-100">
+                        <div class="overview-icon bg-success text-white mb-3"><i class="fas fa-warehouse"></i></div>
+                        <h5>Inventory Status</h5>
+                        <p>Track stock levels, minimum alerts, and material movement history.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="overview-card p-4 h-100">
+                        <div class="overview-icon bg-warning text-white mb-3"><i class="fas fa-truck-loading"></i></div>
+                        <h5>Supplier & Purchase</h5>
+                        <p>Add suppliers, create purchase orders, receive materials and update stock.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="overview-card p-4 h-100">
+                        <div class="overview-icon bg-danger text-white mb-3"><i class="fas fa-chart-line"></i></div>
+                        <h5>Usage & Reports</h5>
+                        <p>Record material usage on projects, deduct stock, and generate reports.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="materials" class="mb-5 role-admin">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-boxes text-primary"></i> Material Management</h2>
+                    <p>Add, update, delete, and search materials. <span class="badge bg-primary">Admin Only</span></p>
+                </div>
+            </div>
+            <div class="card dashboard-card p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="mb-3">
+                            <label for="materialSearch" class="form-label">Search Materials</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" id="materialSearch" class="form-control" placeholder="Search by name or type">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped align-middle" id="materialsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Type</th>
+                                        <th>Stock</th>
+                                        <th>Min Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-3 material-form-panel bg-body-secondary rounded-4">
+                            <h5 class="mb-3">Add / Update Material</h5>
+                            <form id="materialForm">
+                                <div class="mb-3">
+                                    <label for="materialName" class="form-label">Material Name</label>
+                                    <input type="text" id="materialName" class="form-control" placeholder="e.g. Cement" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="materialType" class="form-label">Material Type</label>
+                                    <select id="materialType" class="form-select" required>
+                                        <option value="">Select type</option>
+                                        <option>Cement</option>
+                                        <option>Sand</option>
+                                        <option>Steel</option>
+                                        <option>Bricks</option>
+                                        <option>Paint</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 row gx-2">
+                                    <div class="col-sm-6">
+                                        <label for="materialStock" class="form-label">Stock Qty</label>
+                                        <input type="number" id="materialStock" class="form-control" min="0" value="0" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="materialMinStock" class="form-label">Minimum Stock</label>
+                                        <input type="number" id="materialMinStock" class="form-control" min="0" value="5" required>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="materialIndex" value="">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary w-100">Save Material</button>
+                                    <button type="button" id="clearMaterialBtn" class="btn btn-outline-secondary w-100">Clear</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inventory" class="mb-5" style="display: none;">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-warehouse text-success"></i> Inventory Management</h2>
+                    <p>Current stock, minimum stock alerts, and movement history.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="dashboard-card p-4 h-100">
+                        <h5>Current Stock</h5>
+                        <p class="display-6 fw-bold" id="inventoryTotal">0</p>
+                        <p class="text-muted">Total quantity of all materials available.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="dashboard-card p-4 h-100">
+                        <h5>Minimum Stock Alerts</h5>
+                        <ul class="list-unstyled" id="minStockAlerts"></ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="dashboard-card p-4 h-100">
+                        <h5>Movement History</h5>
+                        <p id="movementSummary">Loading recent material movements...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="suppliers" class="mb-5 role-admin">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-truck text-warning"></i> Supplier Management</h2>
+                    <p>Add suppliers, contact info, and purchase history. <span class="badge bg-primary">Admin Only</span></p>
+                </div>
+            </div>
+            <div class="card dashboard-card p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped align-middle" id="suppliersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Supplier</th>
+                                        <th>Contact</th>
+                                        <th>Phone</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-3 supplier-form-panel bg-body-secondary rounded-4">
+                            <h5 class="mb-3">Add Supplier</h5>
+                            <form id="supplierForm">
+                                <div class="mb-3">
+                                    <label for="supplierName" class="form-label">Supplier Name</label>
+                                    <input type="text" id="supplierName" class="form-control" placeholder="e.g. BuildPro Supplies" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="supplierEmail" class="form-label">Supplier Email</label>
+                                    <input type="email" id="supplierEmail" class="form-control" placeholder="supplier@example.com" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="supplierPhone" class="form-label">Phone Number</label>
+                                    <input type="text" id="supplierPhone" class="form-control" placeholder="+123 456 7890" required>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Add Supplier</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="purchase" class="mb-5 role-admin">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-shopping-cart text-info"></i> Purchase Management</h2>
+                    <p>Create purchase orders, receive materials, and update inventory. <span class="badge bg-primary">Admin Only</span></p>
+                </div>
+            </div>
+            <div class="card dashboard-card p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 purchase-form-panel bg-body-secondary rounded-4">
+                            <h5 class="mb-3">Create Purchase Order</h5>
+                            <form id="purchaseForm">
+                                <div class="mb-3">
+                                    <label for="purchaseMaterial" class="form-label">Material</label>
+                                    <select id="purchaseMaterial" class="form-select" required></select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="purchaseSupplier" class="form-label">Supplier</label>
+                                    <select id="purchaseSupplier" class="form-select" required></select>
+                                </div>
+                                <div class="mb-3 row gx-2">
+                                    <div class="col-sm-6">
+                                        <label for="purchaseQty" class="form-label">Quantity</label>
+                                        <input type="number" id="purchaseQty" class="form-control" min="1" value="10" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="purchaseDate" class="form-label">Date</label>
+                                        <input type="date" id="purchaseDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">Create Order</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped align-middle" id="purchaseTable">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Qty</th>
+                                        <th>Supplier</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workers" class="mb-5">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-users text-info"></i> Worker Payroll</h2>
+                    <p>Track daily salary and payment status for workers.</p>
+                </div>
+            </div>
+            <div class="card dashboard-card p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 workers-form-panel bg-body-secondary rounded-4">
+                            <h5 class="mb-3">Add Worker</h5>
+                            <form id="workerForm">
+                                <div class="mb-3">
+                                    <label for="workerName" class="form-label">Worker Name</label>
+                                    <input type="text" id="workerName" class="form-control" placeholder="e.g. Ahmed" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="workerSalary" class="form-label">Daily Salary</label>
+                                    <input type="number" id="workerSalary" class="form-control" min="0" step="0.01" value="0" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="workerDate" class="form-label">Date</label>
+                                    <input type="date" id="workerDate" class="form-control" required>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="workerPaid">
+                                    <label class="form-check-label" for="workerPaid">Paid for today</label>
+                                </div>
+                                <button type="submit" class="btn btn-info w-100">Save Worker</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped align-middle" id="workersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Worker</th>
+                                        <th>Daily Salary</th>
+                                        <th>Date</th>
+                                        <th>Paid</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="usage" class="mb-5">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-clipboard-list text-danger"></i> Usage Management</h2>
+                    <p>Record materials used on projects and deduct stock.</p>
+                    <span class="badge bg-secondary" id="usageRoleBadge">Admin & Store Manager</span>
+                </div>
+            </div>
+            <div class="card dashboard-card p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 usage-form-panel bg-body-secondary rounded-4">
+                            <h5 class="mb-3">Record Usage</h5>
+                            <form id="usageForm">
+                                <div class="mb-3">
+                                    <label for="usageMaterial" class="form-label">Material</label>
+                                    <select id="usageMaterial" class="form-select" required></select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="usageProject" class="form-label">Project</label>
+                                    <input type="text" id="usageProject" class="form-control" placeholder="e.g. Tower A foundation" required>
+                                </div>
+                                <div class="mb-3 row gx-2">
+                                    <div class="col-sm-6">
+                                        <label for="usageQty" class="form-label">Quantity Used</label>
+                                        <input type="number" id="usageQty" class="form-control" min="1" value="5" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="usageDate" class="form-label">Date</label>
+                                        <input type="date" id="usageDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100">Record Usage</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped align-middle" id="usageTable">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Material</th>
+                                        <th>Qty</th>
+                                        <th>Date</th>
+                                        <th>Recorded By</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <footer class="text-center py-4 text-muted small">
+        BMMS &copy; 2026 — Building Materials Management System by Sultan
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
